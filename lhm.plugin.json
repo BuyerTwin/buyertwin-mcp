@@ -1,1 +1,3941 @@
-
+{
+  "identifier": "buyertwin-buyertwin-mcp",
+  "name": "BuyerTwin MCP",
+  "version": "1.0.0",
+  "description": "Connect supported AI assistants to shared buyer intelligence, positioning, offerings, stories, writing guidance, and content standards in your BuyerTwin workspace. Hosted Streamable HTTP service with OAuth; requires a BuyerTwin account and workspace access.",
+  "cloudEndpoint": "https://mcp.buyertwin.com/mcp",
+  "homepage": "https://buyertwin.com/",
+  "author": "BuyerTwin",
+  "authorUrl": "https://github.com/BuyerTwin",
+  "category": "business",
+  "tags": [
+    "buyer intelligence",
+    "marketing",
+    "sales",
+    "writing guidance",
+    "oauth",
+    "mcp"
+  ],
+  "tools": [
+    {
+      "name": "apply_brand_positioning_update",
+      "description": "Publishes the reviewed Brand Positioning proposal after the user explicitly confirmed its exact preview. Requires the proposal_id and preview_hash returned by propose_brand_positioning_update plus confirmed=true. These protocol values are for tool use and should not normally be shown to the user. BuyerTwin publishes ONLY the stored reviewed snapshot as one attributed revision (shown in BuyerTwin as applied via connected AI) and returns the factual receipt. Fails safely if the review expired, no longer matches, or Brand Positioning changed since it was created; explain those cases in plain language, then reread and propose again. Retrying after success returns the original receipt without another revision; tell the user only that the changes were already saved. After applying, call get_brand_positioning and report what was saved, its version number, publisher, and time. Keep ids, hashes, fingerprints, and replay mechanics private unless the user explicitly requests technical diagnostics. Never call this without the user’s explicit confirmation of the visible changes.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "proposal_id",
+          "preview_hash",
+          "confirmed"
+        ],
+        "properties": {
+          "confirmed": {
+            "type": "boolean",
+            "const": true,
+            "description": "Must be true, and only after the user explicitly confirmed the reviewed preview."
+          },
+          "proposal_id": {
+            "type": "string",
+            "pattern": "^bpp_[0-9A-Za-z]{20,26}$",
+            "description": "The proposal_id returned by propose_brand_positioning_update."
+          },
+          "preview_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "The preview_hash returned by propose_brand_positioning_update. Confirms the user reviewed exactly this preview."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "apply_buyer_knowledge_resolution",
+      "description": "Applies a previously proposed uncategorized Inbox resolution. All visible fields are validated against the authoritative server proposal.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "buyer_id",
+          "proposal_id",
+          "knowledge_uuid",
+          "destination",
+          "target_key",
+          "confirmed"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "description": "Optional reason to record with the resolution."
+          },
+          "buyer_id": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "description": "Buyer/persona ID from list_buyers in the same workspace.",
+            "exclusiveMinimum": 0
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "Set true to explicitly confirm this resolution operation."
+          },
+          "target_key": {
+            "type": "string",
+            "maxLength": 96,
+            "minLength": 1,
+            "description": "Visible target key from proposal output; must match stored proposal."
+          },
+          "destination": {
+            "enum": [
+              "research",
+              "reach",
+              "insight"
+            ],
+            "type": "string",
+            "description": "Visible destination from proposal output; must match stored proposal."
+          },
+          "proposal_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "description": "Server-issued proposal reference returned by propose_buyer_knowledge_resolution."
+          },
+          "knowledge_uuid": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "description": "Visible knowledge UUID from proposal output; must match stored proposal."
+          }
+        }
+      }
+    },
+    {
+      "name": "apply_buyer_knowledge_update",
+      "description": "Applies a previously proposed BuyerTwin knowledge update. proposal_id references the server-stored proposal. Visible fields describe exactly what will be applied and are validated against the stored proposal.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "buyer_id",
+          "proposal_id",
+          "destination",
+          "target_key",
+          "suggested_action",
+          "validity_status",
+          "classification_status",
+          "knowledge_text",
+          "confirmed"
+        ],
+        "properties": {
+          "buyer_id": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "description": "Buyer/persona ID from list_buyers in the same workspace.",
+            "exclusiveMinimum": 0
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "Set true to explicitly confirm this apply operation."
+          },
+          "target_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 96,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Visible target key from proposal output; categorized proposals require a string and uncategorized/no_write proposals keep null."
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Visible destination from proposal output; categorized proposals require a string and uncategorized/no_write proposals keep null."
+          },
+          "proposal_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "description": "Server-issued proposal reference returned by propose_buyer_knowledge_update."
+          },
+          "knowledge_text": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "description": "Original knowledge text shown in the proposal output."
+          },
+          "content_summary": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "description": "Optional summary echo from proposal output for user-facing confirmation UI."
+          },
+          "validity_status": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "description": "Visible validity status echo from proposal output."
+          },
+          "suggested_action": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "description": "Visible suggested action from proposal output; must match the stored proposal."
+          },
+          "classification_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Visible classification status echo from proposal output."
+          }
+        },
+        "additionalProperties": {}
+      }
+    },
+    {
+      "name": "apply_company_writing_guide_update",
+      "description": "Applies a previously proposed company-writing change set after explicit confirmation.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "proposal_id",
+          "preview_hash",
+          "confirmed"
+        ],
+        "properties": {
+          "confirmed": {
+            "type": "boolean"
+          },
+          "proposal_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "preview_hash": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "apply_content_standard_proposal",
+      "description": "Publish the exact stored Content Standard proposal after the user explicitly confirms the preview. Call only after presenting the preview and receiving confirmation in a separate user turn. Pass its proposal_id and preview_hash and confirmed=true. If expired or stale, show a fresh proposal and get confirmation again. A repeated call after success returns the original publication receipt.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "proposal_id",
+          "preview_hash",
+          "confirmed"
+        ],
+        "properties": {
+          "confirmed": {
+            "type": "boolean",
+            "const": true
+          },
+          "proposal_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{23}$"
+          },
+          "preview_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "apply_offering_create",
+      "description": "Creates the proposed Offering after the user explicitly confirmed its preview — including any duplicate-name warning. Requires the proposal_id and preview_hash returned by propose_offering_create plus confirmed=true. Creates exactly ONE canonical Offering with its complete initial revision (shown in BuyerTwin as \"Applied via connected AI\"); the receipt returns the stable offering_id to use with get_offering. Fails safely if the proposal expired, the preview hash does not match, or a new active offering matches the proposed name. On a duplicate_candidate error, use a new idempotency key to generate a fresh preview, show the updated duplicate warning, and get explicit confirmation again. Retrying after success returns the original receipt without creating a second offering. Never call this without the user’s explicit confirmation of the exact preview.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "proposal_id",
+          "preview_hash",
+          "confirmed"
+        ],
+        "properties": {
+          "confirmed": {
+            "type": "boolean",
+            "const": true,
+            "description": "Must be true, and only after the user explicitly confirmed the reviewed preview — including any duplicate-name warning."
+          },
+          "proposal_id": {
+            "type": "string",
+            "pattern": "^ofp_[0-9A-Za-z]{20,26}$",
+            "description": "The proposal_id returned by propose_offering_create."
+          },
+          "preview_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "The preview_hash returned by propose_offering_create. Confirms the user reviewed exactly this preview."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "apply_offering_relationship_change",
+      "description": "Applies a reviewed Offering relationship proposal after the user explicitly confirmed its preview — including every disclosed side effect. Requires the proposal_id and preview_hash returned by propose_offering_relationship_change plus confirmed=true. Delegates to the same canonical BuyerTwin services the app uses: preferred-buyer replacement (receipt reports actual per-buyer recommendation-scheduling outcomes), page attach/role/disconnect (attach resolves the URL for REAL — it may create and prepare a new canonical page; the receipt reports the actual resolved page, which can differ from the propose-time match), and offering connect/disconnect (duplicate attaches are idempotent). Fails safely — without changing anything — if the relationship state changed since the proposal, the proposal expired, or the preview hash does not match. Retrying after success returns the original receipt without repeating resolution, processing, or mutations. Never call this without the user's explicit confirmation of the exact preview.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "offering_id",
+          "proposal_id",
+          "preview_hash",
+          "confirmed"
+        ],
+        "properties": {
+          "confirmed": {
+            "type": "boolean",
+            "const": true,
+            "description": "Must be true, and only after the user explicitly confirmed the reviewed preview — including every disclosed side effect."
+          },
+          "offering_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z]{20,26}$"
+          },
+          "proposal_id": {
+            "type": "string",
+            "pattern": "^ofp_[0-9A-Za-z]{20,26}$",
+            "description": "The proposal_id returned by propose_offering_relationship_change."
+          },
+          "preview_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "The preview_hash returned by propose_offering_relationship_change. Confirms the user reviewed exactly this preview."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "apply_offering_update",
+      "description": "Applies a reviewed Offering update proposal after the user explicitly confirmed its preview. Requires the proposal_id and preview_hash returned by propose_offering_update plus confirmed=true. Creates one new immutable revision of the Offering (shown in BuyerTwin as \"Applied via connected AI\"); prior revisions are preserved. Fails safely — without overwriting anything — if the Offering changed since the proposal, the proposal expired, or the preview hash does not match. Retrying after success returns the original receipt without creating another revision. Never call this without the user’s explicit confirmation of the exact preview.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "offering_id",
+          "proposal_id",
+          "preview_hash",
+          "confirmed"
+        ],
+        "properties": {
+          "confirmed": {
+            "type": "boolean",
+            "const": true,
+            "description": "Must be true, and only after the user explicitly confirmed the reviewed preview."
+          },
+          "offering_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z]{20,26}$"
+          },
+          "proposal_id": {
+            "type": "string",
+            "pattern": "^ofp_[0-9A-Za-z]{20,26}$",
+            "description": "The proposal_id returned by propose_offering_update."
+          },
+          "preview_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "The preview_hash returned by propose_offering_update. Confirms the user reviewed exactly this preview."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "apply_segment_create",
+      "description": "Creates one active workspace-shared Segment from the exact preview. Call only after the user explicitly approved that preview, including duplicate-name warnings. A retry returns the same receipt.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "proposal_id",
+          "preview_hash",
+          "confirmed"
+        ],
+        "properties": {
+          "confirmed": {
+            "type": "boolean",
+            "const": true
+          },
+          "proposal_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          },
+          "preview_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "apply_segment_update",
+      "description": "Applies the exact preview only after the user explicitly approved it. Rejects an expired or stale preview or a change blocked by the targeting lock. A retry returns the same receipt.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "proposal_id",
+          "preview_hash",
+          "confirmed"
+        ],
+        "properties": {
+          "confirmed": {
+            "type": "boolean",
+            "const": true
+          },
+          "proposal_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          },
+          "preview_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "apply_voice_writing_guide_update",
+      "description": "Applies a previously proposed named-voice writing-guide change set after explicit confirmation.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "proposal_id",
+          "preview_hash",
+          "confirmed"
+        ],
+        "properties": {
+          "confirmed": {
+            "type": "boolean"
+          },
+          "proposal_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "preview_hash": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "approve_story_revision",
+      "description": "Approves the EXACT reviewed revision of a Story after the user explicitly confirmed it in chat. Before calling this: retrieve the saved revision with get_story (view \"editorial\"), present the saved content AND the exact cleared reuse copy and proof that approval will make available — including the advisory reuse-readiness notes (reuse_advisories) in the same review message; they are advisory only and never block approval, so do not add a separate confirmation step for them — then wait for the user's explicit affirmative confirmation — never approve from an earlier summary, your own synthesis, or silence. Pass the reviewed revision_id and confirmed=true. Approval makes the cleared material available in BuyerTwin and connected AI reuse; it is not external publication. Fails safely with the current revision ID if the story changed since review (retrieve, re-review, and confirm again). Retrying an already-approved revision returns the original approval receipt without another transition. The receipt records the approving user, time, and connected-AI channel, and returns the BuyerTwin link.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "story_id",
+          "revision_id",
+          "confirmed"
+        ],
+        "properties": {
+          "story_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z]{20,26}$",
+            "description": "The stable story_id being approved."
+          },
+          "confirmed": {
+            "type": "boolean",
+            "const": true,
+            "description": "Must be true, and only after the user explicitly confirmed the reviewed saved revision and the cleared reuse copy in chat."
+          },
+          "revision_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z]{20,26}$",
+            "description": "The EXACT revision the user reviewed. Approval fails with a conflict if a newer revision exists."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "archive_named_voice",
+      "description": "Prepares an immutable proposal to archive a named voice and returns its preview for review. The voice remains active until the user approves the proposal and apply_voice_writing_guide_update applies the matching proposal_id and preview_hash.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "target_profile_id"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 190,
+            "minLength": 1
+          },
+          "company_guide_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "target_profile_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "expected_profile_revision": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0
+          },
+          "expected_profile_updated_at": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ask_buyer",
+      "description": "ONLY for one specific buyer/persona: ask how that single buyer would think, react, answer, or respond. Do not use for cross-buyer aggregation, multi-buyer comparison, or workspace-wide summaries (including pains/triggers/factors/motivations/trends/context). Use get_buyer_pains, get_buying_triggers, get_buying_factors, get_buyer_motivations, get_buyer_trends, and get_buyer_context for workspace-level retrieval.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "buyer_id",
+          "question"
+        ],
+        "properties": {
+          "buyer_id": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "description": "Buyer/persona ID from list_buyers in the same workspace.",
+            "exclusiveMinimum": 0
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "description": "Question to ask the buyer simulation (1-8000 characters after trim)."
+          },
+          "caller_context": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string",
+                "maxLength": 2000,
+                "description": "Optional source content context (max 2000 characters)."
+              },
+              "objective": {
+                "type": "string",
+                "maxLength": 2000,
+                "description": "Optional objective context (max 2000 characters)."
+              },
+              "background": {
+                "type": "string",
+                "maxLength": 2000,
+                "description": "Optional background context (max 2000 characters)."
+              }
+            },
+            "description": "Optional caller context used to ground the simulation."
+          }
+        }
+      }
+    },
+    {
+      "name": "create_story_draft",
+      "description": "Saves a new internal Story draft (Case Study or Use Case) in BuyerTwin from the project material you gathered, and returns the BuyerTwin link and revision ID. Guided workflow: GATHER available conversation context and authorized sources (preserve locators such as page numbers or timestamps), CHECK for existing stories with list_stories (view \"editorial\" with match_title/match_client) to avoid duplicates, link related offerings from list_offerings, then DRAFT, REVIEW, and APPROVE. CAPTURE CHECKLIST before saving a case study: (1) read the full primary material, then look for project-specific coverage across the company's case studies, portfolio pages, articles, and industry pages — follow outbound links from pages that feature the project, open promising pages (including generically titled articles and insight listings) and read the project-specific material instead of judging by title alone; if the site's own search is sparse or empty, use a web search combining the client name and the company domain; when public web access and the request allow it, look separately for a client account or third-party review; this is discovery of material to catalog, not corroboration or fact-checking — use only sources the client is authorized to access; (2) capture the client context, the baseline and target, what the team did, why it chose that approach, and concrete examples of what changed, using the working narrative and flexible sections for these details; (3) for EACH distinctive deliverable, design choice, or implementation detail found in the sources, preserve three things — WHAT was built or changed (name the actual feature, asset, workflow, or decision, and preserve how it worked when the source explains it), WHY it mattered (who it helped, what they could do, or what problem it addressed — keep the source's stated purpose separate from reported outcomes), and WHERE it came from (the source plus its page, section, or timestamp when available; put the detail in an existing structured field or a clearly named custom section, include a readable source title and locator in section text because sections have no citation field, and use source IDs for outcomes and quotes); before saving, re-scan the material you already read for concrete details that got compressed into phrases like \"conversion planning\", \"better navigation\", or \"engaging design\", and save the useful specifics without repeating them across fields — in the same pass keep measurement context with the outcome: when a source gives an engagement date and a publication date but no measurement window, preserve those distinctions in the saved outcome instead of inventing a window; (4) save measured and qualitative outcomes as separate entries, preserving the metric, baseline, timeframe, attribution, and precise source locator when documented — distinguish a target from a reported result and attribute client, vendor, and independently verified claims accurately; (5) give each source a descriptive title that identifies what the reader will open and preserve its locator; record where the work was actually featured or used in appearances, and relevant screenshots or videos in linked media with what each asset demonstrates (a page can be both a source and an appearance); (6) keep a short project title and a one-sentence result summary, record meaningful gaps, and save a useful draft even when only one good source is available — avoid padding the record with repeated summaries. Title the draft with a short project or scenario name, e.g. \"Route Telemetry Pilot\" — leave the outcome and the story type out of the title, and put the observed result or expected benefit in a one-sentence summary built only from supported facts, with expected or illustrative outcomes clearly labeled. Record each result honestly — \"observed\" only for documented results, \"expected\" for what a buyer should expect (use cases), and \"gap\" for an explicitly missing result; NEVER invent or infer a result to fill a gap. Use variant \"illustrative\" for a made-up use case example — it is visibly labeled and cannot claim observed outcomes. Quotes keep exact wording and attribution. Linked media is metadata only (never fetched). Keep material with uncertain permission or suitability in the working draft and leave it out of cleared_reuse, including cleared title, summary, narrative, and entry selections. Set restricted: true (Internal Only) for outcomes, quotes, or media only when the user explicitly instructs it or a documented restriction applies. On updates, preserve existing restriction flags and clearance selections during unrelated edits. In the saved-draft review, identify Internal Only items separately from material awaiting clearance. The draft is saved immediately but is NOT approved and is NOT discoverable for reuse. After saving, retrieve the saved revision with get_story (view \"editorial\"). Show the story link and exact material proposed for reuse, then explicitly ask, \"Approve this revision for reuse in BuyerTwin and connected AI?\" If the user requested draft only, show the story link and say, \"When you’re ready, ask me to review this draft for approval.\" Review and confirm each story by title when several drafts were saved. Only call approve_story_revision for the exact reviewed revision after explicit user confirmation. Retrying with the same idempotency_key returns the original receipt without creating a second story.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "idempotency_key",
+          "draft"
+        ],
+        "properties": {
+          "draft": {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 255,
+                "minLength": 1,
+                "description": "Working title (required). Use a short project or scenario name, e.g. \"Route Telemetry Pilot\" — leave the outcome and the story type out of the title."
+              },
+              "assets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "media_type",
+                    "url"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "minLength": 1,
+                      "description": "URL of the media. Links are metadata only; BuyerTwin never fetches them."
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "maxItems": 8,
+                      "description": "Explicit roles when one link serves more than one purpose, e.g. [\"diagram\",\"demo\"]."
+                    },
+                    "entry_id": {
+                      "type": "string",
+                      "pattern": "^ast_[A-Za-z0-9][A-Za-z0-9_-]{0,47}$",
+                      "description": "Stable asset ID. Echo an existing ID when updating; assign your own \"ast_\" key or omit it for a new asset."
+                    },
+                    "media_type": {
+                      "enum": [
+                        "image",
+                        "video",
+                        "audio",
+                        "document",
+                        "diagram",
+                        "demo",
+                        "other"
+                      ],
+                      "type": "string",
+                      "description": "Kind of linked media."
+                    },
+                    "restricted": {
+                      "type": "boolean",
+                      "description": "Internal Only flag. Set true only for an explicit user instruction or documented restriction. When reuse is uncertain, leave the item out of cleared_reuse. Preserve the saved flag on unrelated edits. A flagged item is excluded from approved reuse even if selected."
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 1000,
+                      "description": "Caption or description of the asset."
+                    },
+                    "demonstrates": {
+                      "type": "string",
+                      "maxLength": 1000,
+                      "description": "What the asset demonstrates and the narrative, outcome, or workflow step it relates to. A link alone does not establish relevance."
+                    },
+                    "transcript_reference": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "description": "Optional transcript reference for audio/video."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxItems": 25,
+                "description": "Linked media with descriptive metadata; never fetched during save."
+              },
+              "client": {
+                "type": "object",
+                "properties": {
+                  "display_name": {
+                    "type": "string",
+                    "maxLength": 190,
+                    "description": "Private client name. Kept behind the editor role; never exposed for reuse."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "quotes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "maxLength": 4000,
+                      "minLength": 1,
+                      "description": "The exact wording of the quote — never paraphrase."
+                    },
+                    "entry_id": {
+                      "type": "string",
+                      "pattern": "^qte_[A-Za-z0-9][A-Za-z0-9_-]{0,47}$",
+                      "description": "Stable quote ID. Echo an existing ID when updating; assign your own \"qte_\" key or omit it for a new quote."
+                    },
+                    "restricted": {
+                      "type": "boolean",
+                      "description": "Internal Only flag. Set true only for an explicit user instruction or documented restriction. When reuse is uncertain, leave the item out of cleared_reuse. Preserve the saved flag on unrelated edits. A flagged item is excluded from approved reuse even if selected."
+                    },
+                    "source_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "IDs of sources in this draft that substantiate the quote."
+                    },
+                    "attribution": {
+                      "type": "string",
+                      "maxLength": 255,
+                      "description": "Who said it, e.g. \"Jane Doe, VP Operations\"."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxItems": 25,
+                "description": "Quotes with exact wording, attribution, sources, and any reuse restriction."
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "title"
+                  ],
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "maxLength": 255,
+                      "minLength": 1,
+                      "description": "Descriptive title that tells the reader what this source is, e.g. \"Pilot results workbook\"."
+                    },
+                    "locator": {
+                      "type": "string",
+                      "maxLength": 255,
+                      "description": "Optional locator inside the source, e.g. a section, page, or timestamp."
+                    },
+                    "reference": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "description": "URL or reference for the source. Links are metadata only; BuyerTwin never fetches them."
+                    },
+                    "source_id": {
+                      "type": "string",
+                      "pattern": "^src_[A-Za-z0-9][A-Za-z0-9_-]{0,47}$",
+                      "description": "Stable source ID. Echo an existing ID when updating; assign your own \"src_\" key or omit it for a new source."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxItems": 25,
+                "description": "Source references behind the draft."
+              },
+              "summary": {
+                "type": "string",
+                "maxLength": 4000,
+                "description": "Working summary. Describe the observed result or expected benefit in one sentence, using only supported facts; keep expected or illustrative outcomes clearly labeled as such."
+              },
+              "variant": {
+                "enum": [
+                  "real",
+                  "illustrative"
+                ],
+                "type": "string",
+                "description": "\"real\" (default) or \"illustrative\". Only use cases may be illustrative; illustrative records are visibly labeled and cannot claim observed outcomes."
+              },
+              "outcomes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "description"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "observed",
+                        "expected",
+                        "gap"
+                      ],
+                      "type": "string",
+                      "description": "\"observed\" for a documented result (never on illustrative records); \"expected\" for what a buyer should expect (use cases); \"gap\" for an explicitly missing result that must stay visible as a gap — never invent a result."
+                    },
+                    "baseline": {
+                      "type": "string",
+                      "maxLength": 190,
+                      "description": "Baseline the metric is compared against, where applicable."
+                    },
+                    "entry_id": {
+                      "type": "string",
+                      "pattern": "^out_[A-Za-z0-9][A-Za-z0-9_-]{0,47}$",
+                      "description": "Stable outcome ID. Echo an existing ID when updating; assign your own \"out_\" key or omit it for a new outcome."
+                    },
+                    "timeframe": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "description": "Timeframe the metric covers, e.g. \"90 days after launch\"."
+                    },
+                    "restricted": {
+                      "type": "boolean",
+                      "description": "Internal Only flag. Set true only for an explicit user instruction or documented restriction. When reuse is uncertain, leave the item out of cleared_reuse. Preserve the saved flag on unrelated edits. A flagged item is excluded from approved reuse even if selected."
+                    },
+                    "source_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "IDs of sources in this draft that substantiate the outcome."
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "description": "What was observed or expected, or exactly what result is missing."
+                    },
+                    "metric_unit": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "description": "Metric unit, e.g. \"% conversion uplift\"."
+                    },
+                    "metric_value": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "description": "Structured metric value when one exists, e.g. \"42\"."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxItems": 25,
+                "description": "Observed/expected outcomes and explicit gaps, with evidence references."
+              },
+              "sections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "heading",
+                    "body"
+                  ],
+                  "properties": {
+                    "body": {
+                      "type": "string",
+                      "maxLength": 20000,
+                      "minLength": 1,
+                      "description": "Section body."
+                    },
+                    "heading": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "minLength": 1,
+                      "description": "Section heading, e.g. \"Lessons Learned\" or \"Implementation Timeline\"."
+                    },
+                    "entry_id": {
+                      "type": "string",
+                      "pattern": "^sec_[A-Za-z0-9][A-Za-z0-9_-]{0,47}$",
+                      "description": "Stable section ID. Echo an existing ID when updating; assign your own \"sec_\" key or omit it for a new section."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxItems": 25,
+                "description": "Flexible sections such as Lessons Learned or Implementation Timeline."
+              },
+              "narrative": {
+                "type": "string",
+                "maxLength": 60000,
+                "description": "Working narrative synthesized from the gathered project material. Editorial only; never exposed for reuse."
+              },
+              "story_type": {
+                "enum": [
+                  "case_study",
+                  "use_case"
+                ],
+                "type": "string",
+                "description": "\"case_study\" (default) for a real client/project story; \"use_case\" for how an offering is applied to a scenario."
+              },
+              "appearances": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "title"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "description": "Optional label such as \"primary case study\" or \"article mention\"."
+                    },
+                    "title": {
+                      "type": "string",
+                      "maxLength": 255,
+                      "minLength": 1,
+                      "description": "Descriptive title of where the work was actually featured or used, e.g. \"Client launch announcement\"."
+                    },
+                    "entry_id": {
+                      "type": "string",
+                      "pattern": "^app_[A-Za-z0-9][A-Za-z0-9_-]{0,47}$",
+                      "description": "Stable appearance ID. Echo an existing ID when updating; assign your own \"app_\" key or omit it for a new appearance."
+                    },
+                    "reference": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "description": "URL or reference of the appearance."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxItems": 25,
+                "description": "Where the work was actually featured or used. A source can also be an appearance when it plays both roles."
+              },
+              "type_fields": {
+                "type": "object",
+                "properties": {
+                  "approach": {
+                    "type": "string",
+                    "maxLength": 8000,
+                    "description": "Case study: the approach the team took."
+                  },
+                  "scenario": {
+                    "type": "string",
+                    "maxLength": 8000,
+                    "description": "Use case: the scenario it addresses."
+                  },
+                  "workflow": {
+                    "type": "string",
+                    "maxLength": 8000,
+                    "description": "Use case: how the offering is applied — concrete steps, one per line."
+                  },
+                  "challenge": {
+                    "type": "string",
+                    "maxLength": 8000,
+                    "description": "Case study: the specific challenge the client faced."
+                  },
+                  "prerequisites": {
+                    "type": "string",
+                    "maxLength": 8000,
+                    "description": "Use case: prerequisites or limits, or an explicit note that none apply."
+                  },
+                  "intended_audience": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "description": "Use case: who this is intended for."
+                  }
+                },
+                "description": "Type-specific fields for the chosen story_type.",
+                "additionalProperties": false
+              },
+              "cleared_reuse": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "Externally safe title. Only cleared copy is ever returned for reuse."
+                  },
+                  "summary": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "description": "Externally safe summary used for discovery."
+                  },
+                  "narrative": {
+                    "type": "string",
+                    "maxLength": 60000,
+                    "description": "Separately cleared narrative copy. When omitted, reuse results return no narrative at all."
+                  },
+                  "source_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "IDs of sources cleared for reuse."
+                  },
+                  "client_label": {
+                    "type": "string",
+                    "maxLength": 190,
+                    "description": "Cleared public client name or anonymized label, e.g. \"a mid-market logistics company\". Private client names are never exposed."
+                  },
+                  "asset_entry_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "IDs of media assets cleared for reuse. Restricted assets stay excluded even when listed."
+                  },
+                  "quote_entry_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "IDs of quotes cleared for reuse. Restricted quotes stay excluded even when listed."
+                  },
+                  "outcome_entry_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "IDs of outcomes cleared for reuse. Restricted outcomes stay excluded even when listed."
+                  },
+                  "section_entry_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "IDs of flexible sections cleared for reuse."
+                  },
+                  "appearance_entry_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "IDs of appearances cleared for reuse."
+                  }
+                },
+                "description": "Explicitly cleared reuse fields. Keep material with uncertain reuse permission or suitability out of all cleared copy and entry selections. Preserve the existing clearance during unrelated edits.",
+                "additionalProperties": false
+              },
+              "project_context": {
+                "type": "string",
+                "maxLength": 8000,
+                "description": "Project/client context: situation and background."
+              },
+              "industry_context": {
+                "type": "string",
+                "maxLength": 255,
+                "description": "Industry or application context, e.g. \"mid-market logistics\"."
+              },
+              "related_offering_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9A-Za-z]{20,26}$"
+                  },
+                  {
+                    "type": "string",
+                    "const": ""
+                  }
+                ],
+                "description": "Stable offering_id from list_offerings, or the empty string returned by get_story when no offering is linked. Prefer related_offering_ids for more than one offering."
+              },
+              "related_offering_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z]{20,26}$"
+                },
+                "maxItems": 10,
+                "description": "Stable offering_id values from list_offerings for every related offering (up to 10)."
+              }
+            },
+            "description": "The COMPLETE story draft snapshot. On update, echo every field you want to keep — omitted fields are cleared.",
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "description": "A unique key for this draft creation; reuse it only when retrying the exact same request."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_brand_positioning",
+      "description": "Retrieves the connected BuyerTwin workspace's approved Brand Positioning — the single canonical company record maintained in BuyerTwin (the same authority the BuyerTwin app shows). Returns the 16 core positioning fields (values, vision, mission, BHAG, manifesto, value propositions, moat, advantage, who/why/what/how, promise, customer value, story, tagline), organized brand knowledge blocks, revision number and fingerprint, publisher and source metadata, completeness, and your permissions. mode 'concise' (default) returns prompt-bounded plain-text values with knowledge labels only; mode 'detailed' returns full values and full knowledge content. This is approved company knowledge, not a draft, suggestion, or evaluation — empty or missing fields mean the company has not published them yet, and profile_exists false means no approved Brand Positioning exists at all; never invent values for them.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "mode": {
+            "enum": [
+              "concise",
+              "detailed"
+            ],
+            "type": "string",
+            "description": "Projection depth: 'concise' (default) returns prompt-bounded plain-text values and knowledge labels; 'detailed' returns full values and full knowledge content."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_brand_writing_history",
+      "description": "Returns cursor-paginated shared applied history for the selected company guide or voice target, plus optional detail for one change. Excludes private drafts, chat sessions, pending proposals, and unapproved suggestions.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "maximum": 100,
+            "exclusiveMinimum": 0
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 1
+          },
+          "change_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "company_guide_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "target_profile_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_buyer",
+      "description": "Returns detailed BuyerTwin intelligence for one buyer/persona.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "buyer_id"
+        ],
+        "properties": {
+          "buyer_id": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "description": "Buyer/persona ID from list_buyers in the same workspace.",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "get_buyer_channels",
+      "description": "Use when the user asks which channels are effective or appropriate for reaching one or more buyers. Returns canonical reach-channel intelligence for either a specific buyer or all eligible buyers in the connected workspace.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "buyer_id": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "description": "Optional buyer/persona ID from list_buyers to scope to one buyer.",
+            "exclusiveMinimum": 0
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_buyer_context",
+      "description": "Use when the user asks for broader background or context across buyers, including responsibilities, influencers, software, alternatives considered, demographics, role background, personality/style, or operating environment. Returns broader contextual intelligence for all eligible buyers in the connected workspace.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_buyer_creation_request",
+      "description": "Reads the status of a Buyer creation request previously submitted by the signed-in user in the connected workspace. Provide the request ID returned by request_buyer_creation. Report a Buyer ID only when the request returns created. Approval takes place in BuyerTwin.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "request_id"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_buyer_insights",
+      "description": "Use when the user asks about buyer-specific knowledge learned beyond the standard profile, such as workflows, use cases, objections, terminology, buyer language, industry nuance, or decision dynamics. Can filter by buyer and insight type.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "maximum": 100,
+            "description": "Optional page size (1-100).",
+            "exclusiveMinimum": 0
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "workflow",
+                "use_case",
+                "trigger",
+                "objection",
+                "buying_criteria",
+                "role_responsibility",
+                "terminology",
+                "buyer_language",
+                "industry_nuance",
+                "decision_dynamic"
+              ],
+              "type": "string"
+            },
+            "description": "Optional insight types filter."
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 96,
+            "minLength": 1,
+            "description": "Optional offset cursor from previous response."
+          },
+          "buyer_id": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "description": "Optional buyer/persona ID from list_buyers to scope to one buyer.",
+            "exclusiveMinimum": 0
+          },
+          "verified_only": {
+            "type": "boolean",
+            "description": "When true, only verified insights are returned."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_buyer_motivations",
+      "description": "Use when the user asks what motivates, drives, or influences desired outcomes across multiple buyers. Returns motivations for all eligible buyers in the connected workspace.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_buyer_pains",
+      "description": "Use when the user asks about pains, challenges, problems, frustrations, or consequences across multiple buyers or the workspace. Returns pains and challenges for all eligible buyers in the connected BuyerTwin workspace, preserving buyer identity, segment, rank, description, confidence, and source context.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_buyer_sources",
+      "description": "Use when the user asks where buyers get information, what sources they trust, or where they learn and research. Returns canonical reach-source intelligence for either one buyer or all eligible buyers in the connected workspace.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "buyer_id": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "description": "Optional buyer/persona ID from list_buyers to scope to one buyer.",
+            "exclusiveMinimum": 0
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_buyer_trends",
+      "description": "Use when the user asks about trends, changes, pressures, or external forces affecting multiple buyers. Returns trends affecting all eligible buyers in the connected workspace.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_buying_factors",
+      "description": "Use when the user asks what buyers care about when evaluating or choosing a solution, including decision criteria and buying factors across multiple buyers. Returns buying factors for all eligible buyers in the connected workspace.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_buying_triggers",
+      "description": "Use when the user asks what causes buyers to start looking, take action, seek a solution, or experience moments of need across multiple buyers. Returns buying triggers and moments of need for all eligible buyers in the connected workspace.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_company_writing_guide",
+      "description": "Returns a lean published company writing guide view from the authoritative domain service: canonical saved entries once, profile/version metadata, foundation context, and ID-based filter/applied-context references. Excludes private drafts, sessions, chat messages, and editing history.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "search": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "channel": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "section": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "company_guide_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_content_standard",
+      "description": "Retrieve a published Content Standard and its complete weighted rubric, scoring guidance, and assignment inputs. Use revision_id for an earlier published version. Before proposing an update, owners and admins must use editorial view for the current working rubric and both revision pointers.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "standard_id"
+        ],
+        "properties": {
+          "view": {
+            "enum": [
+              "published",
+              "editorial"
+            ],
+            "type": "string"
+          },
+          "revision_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{23}$"
+          },
+          "standard_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{23}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_offering",
+      "description": "Retrieves one canonical Offering by the stable offering_id returned by list_offerings — list first when you only have a name. Returns the offering identity, approved core positioning (headline, summary, problems, capabilities, outcomes, differentiation, commercial context, proof), approved knowledge blocks in display order, and full relationship detail: selected preferred buyers (with segment and eligibility/effective state), connected web pages (role and readiness), and connected offerings (peer and relationship type), each with a deterministic relationship fingerprint to echo when proposing a later reviewed relationship change. This is approved company knowledge maintained in BuyerTwin; it is not an evaluation, score, or recommendation, and missing fields mean the company has not documented them — do not invent content for them. Archived offerings are readable and marked archived.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "offering_id"
+        ],
+        "properties": {
+          "offering_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z]{20,26}$",
+            "description": "The stable offering_id returned by list_offerings. Never guess or derive this from a name."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_segment",
+      "description": "Reads an active Segment by ID from list_segments. Returns targeting, the current version, locked fields, and approved knowledge about the entire target organization.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "segment_id"
+        ],
+        "properties": {
+          "segment_id": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_story",
+      "description": "Retrieves one Story (Case Study or Use Case) by the stable story_id returned by list_stories or a draft receipt — list first when you only have a title. The default \"reuse\" view returns the approved, explicitly cleared projection used for ordinary reuse: cleared title, summary, client label, cleared non-restricted outcomes, quotes, sections, appearances, and media with their cleared source references, a cleared-material strength assessment, and narrative ONLY when a separately cleared narrative copy exists (no cleared narrative means no narrative — never substitute working copy). Illustrative use cases are labeled and their outcomes are expected, never observed results. Editors pass view \"editorial\" to review the exact saved working revision before approving: working narrative, project and industry context, type-specific fields, private client name, every entry including explicit gaps and Internal Only (restricted) flags, the cleared_reuse selection, explainable completeness and strength assessments with gaps and next actions, advisory reuse-readiness notes for Case Studies (reuse_advisories: implementation detail, supported result, and measurement context, computed on the cleared projection of this exact working revision — present these compact notes alongside the cleared material in the review message before asking for approval confirmation; they are advisory only and never block approval), plus latest_revision_id for safe updates and approval. Missing fields mean the team has not documented them — do not invent content.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "story_id"
+        ],
+        "properties": {
+          "view": {
+            "enum": [
+              "reuse",
+              "editorial"
+            ],
+            "type": "string",
+            "description": "\"reuse\" (default) returns the approved, cleared projection; \"editorial\" returns the working revision for review and requires an editor role."
+          },
+          "story_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z]{20,26}$",
+            "description": "The stable story_id returned by list_stories or a draft receipt. Never guess or derive this from a title."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_voice_writing_context",
+      "description": "Returns published writing context for company-only or named voice targets, with canonical entries once, source metadata, versions, and applied references.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "search": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "channel": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "section": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "company_guide_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "target_profile_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_writing_instructions_markdown",
+      "description": "Returns a portable published writing-instructions Markdown snapshot for a company guide or named voice target.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "mode": {
+            "enum": [
+              "applied",
+              "reference"
+            ],
+            "type": "string"
+          },
+          "channel": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "company_guide_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "example_item_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1
+            },
+            "maxItems": 100
+          },
+          "target_profile_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_buyers",
+      "description": "Lists active BuyerTwin buyers/personas in the connected workspace.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_company_writing_styles",
+      "description": "Lists active system writing styles and current-workspace custom writing styles for setup reference.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 1,
+            "description": "Optional page size for discovery mode."
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "description": "Optional keyword query for deterministic style discovery."
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 1,
+            "description": "Optional pagination cursor from previous response."
+          },
+          "quality_filters": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 96,
+              "minLength": 1
+            },
+            "maxItems": 50,
+            "description": "Optional quality labels/keys."
+          },
+          "quality_match_mode": {
+            "enum": [
+              "any",
+              "all"
+            ],
+            "type": "string",
+            "description": "Quality filter semantics; defaults to any."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_content_criteria",
+      "description": "Browse reusable starter and workspace criteria with exact definition IDs and versions before proposing a new or updated Content Standard. Includes the built-in starting patterns as ready-to-customize rubric inputs. Owners and admins only.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "search": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_content_standards",
+      "description": "List published Content Standards in the connected workspace. Optionally search by name or filter by format. Owners and admins may use editorial view to list saved drafts as well. Pass next_after as after to continue.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "view": {
+            "enum": [
+              "published",
+              "editorial"
+            ],
+            "type": "string"
+          },
+          "after": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{23}$"
+          },
+          "format": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "search": {
+            "type": "string",
+            "maxLength": 160
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_named_voices",
+      "description": "Lists active named voices for the resolved v1 company guide with stable IDs and disambiguated labels.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "company_guide_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "include_archived": {
+            "type": "boolean"
+          },
+          "lifecycle_status": {
+            "enum": [
+              "active",
+              "archived",
+              "all"
+            ],
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_offerings",
+      "description": "Lists the canonical Offerings (products and services) the connected BuyerTwin workspace maintains as its company source of truth. Returns concise summaries with stable offering_id values; pass an offering_id to get_offering for full detail. Active offerings are returned by default; set include_archived to true to also see archived offerings (marked archived). If more than one offering title looks similar to what the user asked about, ask the user which one they mean instead of choosing. Results are approved company knowledge, not evaluation results or recommendations.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "include_archived": {
+            "type": "boolean",
+            "description": "Set true to also list archived offerings. Defaults to active offerings only."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_segments",
+      "description": "Lists buyer segments available in the connected workspace.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_stories",
+      "description": "Lists the Stories (Case Studies and Use Cases) maintained in the connected BuyerTwin workspace, with filters for story type, client, offering, and text, pagination, and assessment sorting. The default \"reuse\" view lists approved stories with their explicitly cleared title and summary plus a cleared-material strength summary — pending drafts, private client names, uncleared copy, and restricted claims never appear there, and ranking uses only cleared material. Editors can pass view \"editorial\" to list every working story with its approval status (Draft, Approved, or Approved with changes pending), completeness and strength summaries, and status filters. Illustrative use cases are labeled in every view. Before creating a new story, editors should pass match_title/match_client to get possible-match hints for existing stories about the same project or client. Returns stable story_id values; pass a story_id to get_story for detail. Results are structured company records, not evaluations or recommendations.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 190,
+            "description": "Title/summary text filter."
+          },
+          "sort": {
+            "enum": [
+              "recent",
+              "strength",
+              "completeness"
+            ],
+            "type": "string",
+            "description": "\"recent\" (default), \"strength\", or (editorial only) \"completeness\". Reuse ranking uses only strength signals available in the cleared reuse view."
+          },
+          "view": {
+            "enum": [
+              "reuse",
+              "editorial"
+            ],
+            "type": "string",
+            "description": "\"reuse\" (default) lists approved stories with cleared discovery copy; \"editorial\" lists all working stories and requires an editor role."
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 50,
+            "minimum": 1,
+            "description": "Maximum stories to return (default 20, max 50)."
+          },
+          "client": {
+            "type": "string",
+            "maxLength": 190,
+            "description": "Client filter. Editorial matches the saved client; reuse matches the cleared client label only."
+          },
+          "offset": {
+            "type": "integer",
+            "maximum": 10000,
+            "minimum": 0,
+            "description": "Pagination offset (default 0)."
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "approved",
+              "approved_changes_pending",
+              "archived"
+            ],
+            "type": "string",
+            "description": "Editorial only: filter by approval status (draft, approved, approved_changes_pending, archived)."
+          },
+          "story_type": {
+            "enum": [
+              "case_study",
+              "use_case"
+            ],
+            "type": "string",
+            "description": "Filter to one story type."
+          },
+          "match_title": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Editorial only: project/story title to check for possible existing matches before creating a new story."
+          },
+          "offering_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z]{20,26}$",
+            "description": "Filter to stories related to one offering (the revision used by the requested view)."
+          },
+          "match_client": {
+            "type": "string",
+            "maxLength": 190,
+            "description": "Editorial only: client name to check for possible existing matches before creating a new story."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "propose_brand_positioning_update",
+      "description": "Proposes a reviewed update to the workspace's approved Brand Positioning. Always call get_brand_positioning first: pass its revision_id as expected_current_revision_id (or null ONLY when profile_exists was false). Send a PARTIAL proposed object containing just the core fields you are changing — omitted fields carry forward unchanged; null, an empty string, or an empty list deliberately CLEARS a field. knowledge, when sent, is the COMPLETE next-state block list (keep existing ids, omit id for new blocks, leave a block out to remove it). Optional source_references cite the material behind the change; they are always externally supplied and BuyerTwin labels them as not fetched or verified (the trusted buyertwin_extracted provenance belongs only to BuyerTwin's own Brand Scan). Proposing saves NOTHING: it returns an exact preview of additions, replacements, clears/removals, knowledge changes, and downstream effects. Show the business changes, then ask simply whether the user wants them applied. Keep proposal_id, preview_hash, revision ids, fingerprints, idempotency keys, replay flags, and other protocol mechanics private unless the user explicitly requests technical troubleshooting detail. Never claim success from proposal creation alone. Proposals expire after about 30 minutes.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "expected_current_revision_id",
+          "idempotency_key",
+          "proposed"
+        ],
+        "properties": {
+          "proposed": {
+            "type": "object",
+            "properties": {
+              "how": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "who": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "why": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "bhag": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "moat": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "what": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "story": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "vision": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "mission": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "promise": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tagline": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "advantage": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "knowledge": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "category",
+                    "label",
+                    "content"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^bkb_[0-9A-Za-z]{20,26}$",
+                      "description": "Stable id of an existing block being kept or edited (from get_brand_positioning). Omit for new blocks — BuyerTwin assigns the id. Never invent ids."
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "minLength": 1
+                    },
+                    "content": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "category": {
+                      "enum": [
+                        "market_context",
+                        "audience_boundaries",
+                        "competitive_alternatives",
+                        "proof_points",
+                        "brand_constraints",
+                        "origin_context",
+                        "other"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "description": "Complete next-state knowledge list. Omit entirely to keep current knowledge unchanged. An empty array deliberately removes all blocks. Removal = leaving a block out. Array order is the display order."
+              },
+              "manifesto": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "propositions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "customer_value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "description": "Partial update: include ONLY the core fields you are changing — omitted fields carry forward unchanged. null, an empty string, or an empty list deliberately CLEARS a field.",
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "description": "A unique key for this change request; reuse it only when retrying the exact same request."
+          },
+          "source_references": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "provenance_class"
+              ],
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "description": "Absolute http(s) URL."
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "claim": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "excerpt": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "captured_at": {
+                  "type": "string",
+                  "description": "ISO-8601 timestamp."
+                },
+                "document_title": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "provenance_class": {
+                  "type": "string",
+                  "const": "externally_supplied",
+                  "description": "Always 'externally_supplied': citations you or the user provide are labeled by BuyerTwin as not fetched or verified. The trusted 'buyertwin_extracted' provenance is reserved for evidence BuyerTwin's own Brand Scan produces and cannot be submitted through this tool."
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 10,
+            "description": "Up to 10 citations for the material behind this change. BuyerTwin never fetches or verifies them."
+          },
+          "expected_current_revision_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z]{20,26}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The revision_id returned by get_brand_positioning, or null ONLY when profile_exists was false (first publication)."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "propose_brand_writing_restore",
+      "description": "Creates an immutable reviewed restore proposal from a selected brand-writing history change and explicit restore scope.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "change_id",
+          "expected_versions",
+          "restore"
+        ],
+        "properties": {
+          "restore": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "change_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 190,
+            "minLength": 1
+          },
+          "company_guide_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "expected_versions": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "target_profile_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "conflict_acknowledgment": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "propose_buyer_knowledge_resolution",
+      "description": "Builds a non-mutating resolution proposal for an uncategorized buyer knowledge Inbox item. Use apply_buyer_knowledge_resolution to confirm and resolve.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "buyer_id",
+          "knowledge_uuid",
+          "destination",
+          "target_key"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "description": "Optional reason to record with the resolution."
+          },
+          "buyer_id": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "description": "Buyer/persona ID from list_buyers in the same workspace.",
+            "exclusiveMinimum": 0
+          },
+          "target_key": {
+            "type": "string",
+            "maxLength": 96,
+            "minLength": 1,
+            "description": "Canonical target key for the selected destination."
+          },
+          "destination": {
+            "enum": [
+              "research",
+              "reach",
+              "insight"
+            ],
+            "type": "string",
+            "description": "Canonical destination for resolution."
+          },
+          "knowledge_uuid": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "description": "Inbox knowledge UUID to resolve."
+          }
+        }
+      }
+    },
+    {
+      "name": "propose_buyer_knowledge_update",
+      "description": "Submits buyer knowledge for BuyerTwin-owned classification and returns a non-mutating proposal plus a visible apply preview. Use the preview to show users what apply will do before approval.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "buyer_id",
+          "knowledge_text",
+          "intent_level"
+        ],
+        "properties": {
+          "buyer_id": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "description": "Buyer/persona ID from list_buyers in the same workspace.",
+            "exclusiveMinimum": 0
+          },
+          "intent_level": {
+            "enum": [
+              "explicit_instruction",
+              "human_assertion",
+              "ai_proposal",
+              "ai_inference"
+            ],
+            "type": "string",
+            "description": "Intent level for policy enforcement and confirmation requirements."
+          },
+          "knowledge_text": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "description": "Knowledge statement to classify and route."
+          },
+          "idempotency_token": {
+            "type": "string",
+            "maxLength": 190,
+            "minLength": 1,
+            "description": "Optional idempotency token; generated by gateway if omitted."
+          },
+          "explicit_item_uuid": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "verification_intent": {
+            "type": "boolean"
+          },
+          "expected_concurrency_token": {
+            "type": "string",
+            "maxLength": 96,
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "propose_company_writing_guide_update",
+      "description": "Creates an immutable company-writing proposal preview from the caller private draft session or from MCP-supplied structured draft updates.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "profile": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "selection": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "session_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "draft_revision": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "minimum": 0
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 190,
+            "minLength": 1
+          },
+          "company_guide_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "propose_content_standard_create",
+      "description": "Prepare a new Content Standard for review. Send the complete rubric or customize a starting pattern from list_content_criteria, with whole-number weights totaling 100 for publication. Show the actual changes, scoring guidance, and point totals from the stored preview, include its BuyerTwin review link, and wait for the user to explicitly confirm publishing that exact preview. A pending proposal does not change the saved or published standard. If there are validation errors, resolve them in a fresh proposal before asking for confirmation. Keep protocol IDs and hashes out of the user-facing summary.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "idempotency_key",
+          "rubric"
+        ],
+        "properties": {
+          "rubric": {
+            "type": "object",
+            "required": [
+              "name",
+              "format",
+              "criteria"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 160,
+                "minLength": 1
+              },
+              "format": {
+                "type": "string",
+                "maxLength": 64,
+                "description": "Content format, such as article, linkedin_post, service_page, or press_release."
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "label"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "minLength": 1
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxItems": 100
+              },
+              "purpose": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "criteria": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "source",
+                    "criterion_id",
+                    "criterion_revision_id",
+                    "weight"
+                  ],
+                  "properties": {
+                    "source": {
+                      "enum": [
+                        "builtin",
+                        "workspace"
+                      ],
+                      "type": "string"
+                    },
+                    "weight": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "maximum": 100,
+                          "minimum": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "group_id": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "overrides": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "scope": {
+                              "type": "string",
+                              "maxLength": 1000
+                            },
+                            "full_credit": {
+                              "type": "string",
+                              "maxLength": 4000
+                            },
+                            "partial_credit": {
+                              "type": "string",
+                              "maxLength": 4000
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "array",
+                          "items": [],
+                          "maxItems": 0,
+                          "additionalItems": false
+                        }
+                      ],
+                      "description": "Per-standard scoring guidance overrides. Omit to use the criterion definition."
+                    },
+                    "criterion_id": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "criterion_revision_id": {
+                      "type": "string",
+                      "maxLength": 64
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxItems": 100,
+                "description": "The complete ordered criterion list. Use exact IDs and versions from the library or existing rubric. Omit the read-only definition objects."
+              }
+            },
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_.:-]{1,96}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "propose_content_standard_update",
+      "description": "Read the standard in editorial view first and pass both of its revision pointers. Send the complete next rubric so criteria left out are removed. The preview compares with the published rubric when one exists. Show the actual changes, scoring guidance, and point totals from the stored preview, include its BuyerTwin review link, and wait for the user to explicitly confirm publishing that exact preview. A pending proposal does not change the saved or published standard. If there are validation errors, resolve them in a fresh proposal before asking for confirmation. Keep protocol IDs and hashes out of the user-facing summary.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "standard_id",
+          "expected_latest_revision_id",
+          "expected_published_revision_id",
+          "idempotency_key",
+          "rubric"
+        ],
+        "properties": {
+          "rubric": {
+            "type": "object",
+            "required": [
+              "name",
+              "format",
+              "criteria"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 160,
+                "minLength": 1
+              },
+              "format": {
+                "type": "string",
+                "maxLength": 64,
+                "description": "Content format, such as article, linkedin_post, service_page, or press_release."
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "label"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "minLength": 1
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxItems": 100
+              },
+              "purpose": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "criteria": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "source",
+                    "criterion_id",
+                    "criterion_revision_id",
+                    "weight"
+                  ],
+                  "properties": {
+                    "source": {
+                      "enum": [
+                        "builtin",
+                        "workspace"
+                      ],
+                      "type": "string"
+                    },
+                    "weight": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "maximum": 100,
+                          "minimum": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "group_id": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "overrides": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "scope": {
+                              "type": "string",
+                              "maxLength": 1000
+                            },
+                            "full_credit": {
+                              "type": "string",
+                              "maxLength": 4000
+                            },
+                            "partial_credit": {
+                              "type": "string",
+                              "maxLength": 4000
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "array",
+                          "items": [],
+                          "maxItems": 0,
+                          "additionalItems": false
+                        }
+                      ],
+                      "description": "Per-standard scoring guidance overrides. Omit to use the criterion definition."
+                    },
+                    "criterion_id": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "criterion_revision_id": {
+                      "type": "string",
+                      "maxLength": 64
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxItems": 100,
+                "description": "The complete ordered criterion list. Use exact IDs and versions from the library or existing rubric. Omit the read-only definition objects."
+              }
+            },
+            "additionalProperties": false
+          },
+          "standard_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{23}$"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_.:-]{1,96}$"
+          },
+          "expected_latest_revision_id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{23}$"
+          },
+          "expected_published_revision_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z0-9]{23}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "propose_offering_create",
+      "description": "Proposes a NEW canonical Offering for review before anything is created. First call list_offerings to see what already exists, then gather the COMPLETE snapshot from the user: every core field (name, description, type, problems it solves, capabilities, outcomes, differentiators, commercial context, proof) plus optional initial knowledge blocks in display order — never include block_id values, BuyerTwin assigns stable IDs. Proposing does not create an offering: it returns the complete normalized record for review and, when an active offering already has the exact same name, a duplicate warning with the matching offering IDs — ask the user whether they still want another offering with that name (an acknowledged match is allowed, and update the existing offering instead via propose_offering_update if that is what they meant). Present the preview, wait for explicit confirmation, then call apply_offering_create once with the returned proposal_id and preview_hash. Creation proposals expire after 24 hours.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "idempotency_key",
+          "proposed"
+        ],
+        "properties": {
+          "proposed": {
+            "type": "object",
+            "required": [
+              "headline",
+              "summary",
+              "category",
+              "buyer_problem",
+              "capabilities",
+              "outcomes",
+              "differentiation",
+              "pricing_notes",
+              "evidence_notes"
+            ],
+            "properties": {
+              "summary": {
+                "type": "string",
+                "description": "Complete description. Send an empty string when the company has not documented it."
+              },
+              "category": {
+                "type": "string",
+                "description": "Offering type — required for new offerings. One of: product, service, platform, module, package, bundle, consulting_engagement, subscription, program, physical_product. Human-readable forms and known aliases (for example \"Software Product\" or \"SaaS\") normalize automatically; empty or unknown values are rejected."
+              },
+              "headline": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The new offering name."
+              },
+              "outcomes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Complete outcomes list."
+              },
+              "knowledge": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "category",
+                    "label",
+                    "content"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "minLength": 1
+                    },
+                    "content": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "category": {
+                      "enum": [
+                        "use_cases",
+                        "implementation",
+                        "integrations",
+                        "requirements",
+                        "limitations",
+                        "service_delivery",
+                        "packages",
+                        "compliance",
+                        "availability",
+                        "technical_details",
+                        "other"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "description": "A new knowledge block. Never include a block_id — BuyerTwin assigns stable IDs when the offering is created.",
+                  "additionalProperties": false
+                },
+                "description": "Optional complete initial knowledge list in display order. Omit when the offering has no flexible knowledge yet."
+              },
+              "capabilities": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Complete capabilities list."
+              },
+              "buyer_problem": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ],
+                "description": "Complete problems-it-solves list."
+              },
+              "pricing_notes": {
+                "type": "string",
+                "description": "Complete commercial context narrative."
+              },
+              "evidence_notes": {
+                "type": "string",
+                "description": "Complete proof narrative."
+              },
+              "differentiation": {
+                "type": "string",
+                "description": "Complete differentiators narrative."
+              }
+            },
+            "description": "The COMPLETE new offering snapshot. Every core field must be present; use empty strings or empty lists for undocumented optional fields.",
+            "additionalProperties": false
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "description": "A unique key for this creation request; reuse it only when retrying the exact same request."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "propose_offering_relationship_change",
+      "description": "Proposes a reviewed change to one Offering relationship domain. Each proposal changes exactly ONE kind with ONE operation. kind \"preferred_buyers\": change.buyer_ids is the COMPLETE replacement selection (stable IDs from list_buyers; empty list deliberately clears it). kind \"connected_page\": change is { op:\"attach\", url, role? } to connect a first-party page (roles primary/supporting; omit role for the canonical default), { op:\"set_role\", relationship_id, role }, or { op:\"disconnect\", relationship_id } (archives the relationship, never deletes the page). kind \"connected_offering\": change is { op:\"attach\", peer_offering_id, connection_type } (related, bundle, alternative, prerequisite, or successor) or { op:\"disconnect\", connection_id }. Always call get_offering first and echo the selected kind's relationships fingerprint as expected_state_fingerprint. Proposing saves NOTHING and performs NO page resolution, creation, fetching, or scheduling: it returns a human-reviewable preview with exact changes and side-effect disclosures — page attaches may create/prepare a new canonical page at apply time, primary roles demote the current primary, and newly effective preferred buyers may schedule existing recommendation work. Present the preview and every disclosure to the user, wait for explicit confirmation, then call apply_offering_relationship_change once with the returned proposal_id and preview_hash. Proposals expire after about 30 minutes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "propose_offering_update",
+      "description": "Proposes a reviewed update to one canonical Offering. Always call get_offering first and build the COMPLETE updated snapshot from its current state — every core field must be sent, echoing current values for anything unchanged, and expected_current_revision_id must be its current_revision_id. Omit the knowledge list to keep knowledge unchanged; send an empty list only to deliberately clear it; keep existing block_id values and omit block_id for new blocks. Proposing saves NOTHING: it returns a human-reviewable preview of exactly what would change (before/after core fields; knowledge blocks added, edited, removed, or reordered; any normalization applied). Present this preview to the user, wait for their explicit confirmation, then call apply_offering_update once with the returned proposal_id and preview_hash. One confirmation covers the whole proposal. Proposals expire after about 30 minutes.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "offering_id",
+          "expected_current_revision_id",
+          "idempotency_key",
+          "proposed"
+        ],
+        "properties": {
+          "proposed": {
+            "type": "object",
+            "required": [
+              "headline",
+              "summary",
+              "category",
+              "buyer_problem",
+              "capabilities",
+              "outcomes",
+              "differentiation",
+              "pricing_notes",
+              "evidence_notes"
+            ],
+            "properties": {
+              "summary": {
+                "type": "string",
+                "description": "Complete description. Echo the current value when unchanged."
+              },
+              "category": {
+                "type": "string",
+                "description": "Offering type. To keep it unchanged, echo the current value exactly — legacy/custom values are preserved byte-for-byte. To change it, use one of: product, service, platform, module, package, bundle, consulting_engagement, subscription, program, physical_product (human-readable forms and known aliases such as \"Software Product\" or \"SaaS\" normalize automatically; other values are rejected)."
+              },
+              "headline": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The offering name."
+              },
+              "outcomes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Complete outcomes list."
+              },
+              "knowledge": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "category",
+                    "label",
+                    "content"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "minLength": 1
+                    },
+                    "content": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "block_id": {
+                      "type": "string",
+                      "pattern": "^[0-9A-Za-z]{20,26}$",
+                      "description": "Stable ID of an existing block being kept or edited (from get_offering). Omit for new blocks — the server assigns the ID. Never invent IDs."
+                    },
+                    "category": {
+                      "enum": [
+                        "use_cases",
+                        "implementation",
+                        "integrations",
+                        "requirements",
+                        "limitations",
+                        "service_delivery",
+                        "packages",
+                        "compliance",
+                        "availability",
+                        "technical_details",
+                        "other"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "description": "Complete next-state knowledge list. Omit entirely to keep current knowledge unchanged. An empty array deliberately clears all knowledge. Removal = leaving a block out."
+              },
+              "capabilities": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Complete capabilities list."
+              },
+              "buyer_problem": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ],
+                "description": "Complete problems-it-solves list. Echo current values when unchanged."
+              },
+              "pricing_notes": {
+                "type": "string",
+                "description": "Complete commercial context narrative."
+              },
+              "evidence_notes": {
+                "type": "string",
+                "description": "Complete proof narrative."
+              },
+              "differentiation": {
+                "type": "string",
+                "description": "Complete differentiators narrative."
+              }
+            },
+            "description": "The COMPLETE updated snapshot. Every core field must be present; omitted text fields become empty.",
+            "additionalProperties": false
+          },
+          "offering_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z]{20,26}$",
+            "description": "The stable offering_id returned by list_offerings."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "description": "A unique key for this change request; reuse it only when retrying the exact same request."
+          },
+          "expected_current_revision_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z]{20,26}$",
+            "description": "The current_revision_id returned by get_offering. Guarantees the proposal is based on the latest state."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "propose_segment_create",
+      "description": "Call list_segments first. Propose a new Segment with a name, target type, applicable criteria, and optional organization-wide knowledge. Show any existing exact-name matches and ask whether a separate Segment is intended. Show the exact preview, including any knowledge removals and clears, and wait for the user to explicitly approve it before calling apply. Keep proposal IDs and hashes private. An unconfirmed proposal leaves the Segment unchanged.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "definition"
+        ],
+        "properties": {
+          "knowledge": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "category",
+                "title",
+                "content"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 120,
+                  "minLength": 1
+                },
+                "content": {
+                  "type": "string",
+                  "maxLength": 4000,
+                  "minLength": 1
+                },
+                "category": {
+                  "enum": [
+                    "business_priorities",
+                    "organization_wide_triggers",
+                    "operating_constraints",
+                    "procurement"
+                  ],
+                  "type": "string"
+                },
+                "source_note": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 500,
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          },
+          "definition": {
+            "type": "object",
+            "required": [
+              "name",
+              "target_type"
+            ],
+            "properties": {
+              "age": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 190,
+                  "minLength": 1
+                },
+                "maxItems": 100
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              "sizes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 190,
+                  "minLength": 1
+                },
+                "maxItems": 100
+              },
+              "gender": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 190,
+                  "minLength": 1
+                },
+                "maxItems": 100
+              },
+              "regions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 190,
+                  "minLength": 1
+                },
+                "maxItems": 100
+              },
+              "location": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 190,
+                  "minLength": 1
+                },
+                "maxItems": 100
+              },
+              "department": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 190,
+                  "minLength": 1
+                },
+                "maxItems": 100
+              },
+              "industries": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 190,
+                  "minLength": 1
+                },
+                "maxItems": 100
+              },
+              "target_type": {
+                "enum": [
+                  "b2b",
+                  "b2c"
+                ],
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "propose_segment_targeting_revision",
+      "description": "Call get_segment first. Propose corrections to a locked Segment. Business allows industries and sizes. Consumer allows age and gender. Both allow location and regions. Target type is locked. In changes, supply the full selection for each changed field. Omit fields to keep them, or pass an empty list to clear a field. For an industry-only correction you can use add_industries and remove_industries instead. Show the changed fields, affected Buyers, and BuyerTwin review link. An owner or admin approves in BuyerTwin. Approval enforces one revision per Segment per 30 days and refreshes existing eligible Buyers with zero Buyer charges.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "segment_id",
+          "reason",
+          "idempotency_key"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1
+          },
+          "changes": {
+            "type": "object",
+            "properties": {
+              "age": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "minLength": 1
+                },
+                "maxItems": 30
+              },
+              "sizes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "minLength": 1
+                },
+                "maxItems": 30
+              },
+              "gender": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "minLength": 1
+                },
+                "maxItems": 30
+              },
+              "regions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "minLength": 1
+                },
+                "maxItems": 50
+              },
+              "location": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "minLength": 1
+                },
+                "maxItems": 100
+              },
+              "industries": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "minLength": 1
+                },
+                "maxItems": 30
+              }
+            },
+            "additionalProperties": false
+          },
+          "segment_id": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0
+          },
+          "add_industries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "maxItems": 30
+          },
+          "idempotency_key": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._:-]{8,128}$"
+          },
+          "remove_industries": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "maxItems": 30
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "propose_segment_update",
+      "description": "Call get_segment first and use its version as expected_version. Send only changed fields. An empty list clears that criterion. Knowledge changes explicitly add, edit, or remove a block. Include only facts shared across the target organization, such as procurement policy or an organization-wide trigger. Leave individual roles’ pains, triggers, and constraints out, and disclose any held-back material. A change that redefines targeting belongs in the structured criteria and is subject to the targeting lock. Show the exact preview, including any knowledge removals and clears, and wait for the user to explicitly approve it before calling apply. Keep proposal IDs and hashes private. An unconfirmed proposal leaves the Segment unchanged.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "segment_id",
+          "expected_version"
+        ],
+        "properties": {
+          "changes": {
+            "type": "object",
+            "properties": {
+              "age": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 190,
+                  "minLength": 1
+                },
+                "maxItems": 100
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              "sizes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 190,
+                  "minLength": 1
+                },
+                "maxItems": 100
+              },
+              "gender": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 190,
+                  "minLength": 1
+                },
+                "maxItems": 100
+              },
+              "regions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 190,
+                  "minLength": 1
+                },
+                "maxItems": 100
+              },
+              "location": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 190,
+                  "minLength": 1
+                },
+                "maxItems": 100
+              },
+              "department": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 190,
+                  "minLength": 1
+                },
+                "maxItems": 100
+              },
+              "industries": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 190,
+                  "minLength": 1
+                },
+                "maxItems": 100
+              },
+              "target_type": {
+                "enum": [
+                  "b2b",
+                  "b2c"
+                ],
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "segment_id": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0
+          },
+          "expected_version": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "knowledge_changes": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "op",
+                    "block"
+                  ],
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "add"
+                    },
+                    "block": {
+                      "type": "object",
+                      "required": [
+                        "category",
+                        "title",
+                        "content"
+                      ],
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "maxLength": 120,
+                          "minLength": 1
+                        },
+                        "content": {
+                          "type": "string",
+                          "maxLength": 4000,
+                          "minLength": 1
+                        },
+                        "category": {
+                          "enum": [
+                            "business_priorities",
+                            "organization_wide_triggers",
+                            "operating_constraints",
+                            "procurement"
+                          ],
+                          "type": "string"
+                        },
+                        "source_note": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 500,
+                              "minLength": 1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "op",
+                    "block_id",
+                    "block"
+                  ],
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "edit"
+                    },
+                    "block": {
+                      "type": "object",
+                      "required": [
+                        "category",
+                        "title",
+                        "content"
+                      ],
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "maxLength": 120,
+                          "minLength": 1
+                        },
+                        "content": {
+                          "type": "string",
+                          "maxLength": 4000,
+                          "minLength": 1
+                        },
+                        "category": {
+                          "enum": [
+                            "business_priorities",
+                            "organization_wide_triggers",
+                            "operating_constraints",
+                            "procurement"
+                          ],
+                          "type": "string"
+                        },
+                        "source_note": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 500,
+                              "minLength": 1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "block_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "op",
+                    "block_id"
+                  ],
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "remove"
+                    },
+                    "block_id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{32}$"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "maxItems": 40
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "propose_voice_writing_guide_update",
+      "description": "Creates an immutable named-voice proposal preview from a private draft session or MCP-supplied structured updates.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          },
+          "profile": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "selection": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "session_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "draft_revision": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "minimum": 0
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 190,
+            "minLength": 1
+          },
+          "company_guide_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "target_profile_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "target_profile_client_ref": {
+            "type": "string",
+            "maxLength": 96,
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "request_buyer_creation",
+      "description": "Saves a pending request for one Buyer using capacity included in the connected workspace. Use list_segments to select an existing active Segment and clarify ambiguous matches. Give the user the review link. A workspace owner or admin must approve in BuyerTwin, where included capacity is checked again. The request cannot increase the subscription charge. If included capacity is unavailable, explain that the request cannot proceed. Reuse the same idempotency key when retrying the same request.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "name",
+          "segment_id",
+          "idempotency_key"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1
+          },
+          "segment_id": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0
+          },
+          "idempotency_key": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._:-]{8,128}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "unarchive_named_voice",
+      "description": "Prepares an immutable proposal to reactivate an archived named voice and returns its preview for review. The voice remains archived until the user approves the proposal and apply_voice_writing_guide_update applies the matching proposal_id and preview_hash.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "target_profile_id"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 190,
+            "minLength": 1
+          },
+          "company_guide_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "target_profile_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "expected_profile_revision": {
+            "type": "integer",
+            "maximum": 9007199254740991,
+            "exclusiveMinimum": 0
+          },
+          "expected_profile_updated_at": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "update_story_draft",
+      "description": "Saves a new working revision of an existing Story draft (Case Study or Use Case). Always call get_story (view \"editorial\") first and build the COMPLETE updated draft from the saved revision — echo every field and entry you want to keep (including existing out_/src_/qte_/sec_/app_/ast_ entry IDs so outcomes, sources, quotes, sections, appearances, and media stay stable across revisions), and pass its latest_revision_id as expected_latest_revision_id. Omitted fields are cleared. When the user asks to enrich an existing case study with new research or material, apply the CAPTURE CHECKLIST from create_story_draft to the new material while keeping every existing entry and its source citations intact; during unrelated edits, preserve existing content and citations unchanged. Give each new source a descriptive title and record an appearance when the work was actually featured or used. Keep material with uncertain permission or suitability in the working draft and leave it out of cleared_reuse, including cleared title, summary, narrative, and entry selections. Set restricted: true (Internal Only) for outcomes, quotes, or media only when the user explicitly instructs it or a documented restriction applies. On updates, preserve existing restriction flags and clearance selections during unrelated edits. In the saved-draft review, identify Internal Only items separately from material awaiting clearance. When the user asks to change the title or summary, apply the short-title guidance: a short project or scenario name for the title, e.g. \"Route Telemetry Pilot\" (outcome and story type stay out of the title), and a one-sentence summary stating the observed result or expected benefit from supported facts only, with expected or illustrative outcomes clearly labeled; during unrelated edits, echo the existing title and summary unchanged. The update is rejected with the current revision ID if the story changed since it was retrieved. Updating never changes approval: the previously approved revision stays available for reuse while changes are pending, and the new revision must be reviewed and approved before its content is available for reuse. Follow the same post-save review and explicit approval prompt as create_story_draft. Retrying with the same idempotency_key returns the original receipt without saving a second revision.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "required": [
+          "story_id",
+          "idempotency_key",
+          "expected_latest_revision_id",
+          "draft"
+        ],
+        "properties": {
+          "draft": {
+            "type": "object",
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 255,
+                "minLength": 1,
+                "description": "Working title (required). Use a short project or scenario name, e.g. \"Route Telemetry Pilot\" — leave the outcome and the story type out of the title."
+              },
+              "assets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "media_type",
+                    "url"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "minLength": 1,
+                      "description": "URL of the media. Links are metadata only; BuyerTwin never fetches them."
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "maxItems": 8,
+                      "description": "Explicit roles when one link serves more than one purpose, e.g. [\"diagram\",\"demo\"]."
+                    },
+                    "entry_id": {
+                      "type": "string",
+                      "pattern": "^ast_[A-Za-z0-9][A-Za-z0-9_-]{0,47}$",
+                      "description": "Stable asset ID. Echo an existing ID when updating; assign your own \"ast_\" key or omit it for a new asset."
+                    },
+                    "media_type": {
+                      "enum": [
+                        "image",
+                        "video",
+                        "audio",
+                        "document",
+                        "diagram",
+                        "demo",
+                        "other"
+                      ],
+                      "type": "string",
+                      "description": "Kind of linked media."
+                    },
+                    "restricted": {
+                      "type": "boolean",
+                      "description": "Internal Only flag. Set true only for an explicit user instruction or documented restriction. When reuse is uncertain, leave the item out of cleared_reuse. Preserve the saved flag on unrelated edits. A flagged item is excluded from approved reuse even if selected."
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 1000,
+                      "description": "Caption or description of the asset."
+                    },
+                    "demonstrates": {
+                      "type": "string",
+                      "maxLength": 1000,
+                      "description": "What the asset demonstrates and the narrative, outcome, or workflow step it relates to. A link alone does not establish relevance."
+                    },
+                    "transcript_reference": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "description": "Optional transcript reference for audio/video."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxItems": 25,
+                "description": "Linked media with descriptive metadata; never fetched during save."
+              },
+              "client": {
+                "type": "object",
+                "properties": {
+                  "display_name": {
+                    "type": "string",
+                    "maxLength": 190,
+                    "description": "Private client name. Kept behind the editor role; never exposed for reuse."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "quotes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "maxLength": 4000,
+                      "minLength": 1,
+                      "description": "The exact wording of the quote — never paraphrase."
+                    },
+                    "entry_id": {
+                      "type": "string",
+                      "pattern": "^qte_[A-Za-z0-9][A-Za-z0-9_-]{0,47}$",
+                      "description": "Stable quote ID. Echo an existing ID when updating; assign your own \"qte_\" key or omit it for a new quote."
+                    },
+                    "restricted": {
+                      "type": "boolean",
+                      "description": "Internal Only flag. Set true only for an explicit user instruction or documented restriction. When reuse is uncertain, leave the item out of cleared_reuse. Preserve the saved flag on unrelated edits. A flagged item is excluded from approved reuse even if selected."
+                    },
+                    "source_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "IDs of sources in this draft that substantiate the quote."
+                    },
+                    "attribution": {
+                      "type": "string",
+                      "maxLength": 255,
+                      "description": "Who said it, e.g. \"Jane Doe, VP Operations\"."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxItems": 25,
+                "description": "Quotes with exact wording, attribution, sources, and any reuse restriction."
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "title"
+                  ],
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "maxLength": 255,
+                      "minLength": 1,
+                      "description": "Descriptive title that tells the reader what this source is, e.g. \"Pilot results workbook\"."
+                    },
+                    "locator": {
+                      "type": "string",
+                      "maxLength": 255,
+                      "description": "Optional locator inside the source, e.g. a section, page, or timestamp."
+                    },
+                    "reference": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "description": "URL or reference for the source. Links are metadata only; BuyerTwin never fetches them."
+                    },
+                    "source_id": {
+                      "type": "string",
+                      "pattern": "^src_[A-Za-z0-9][A-Za-z0-9_-]{0,47}$",
+                      "description": "Stable source ID. Echo an existing ID when updating; assign your own \"src_\" key or omit it for a new source."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxItems": 25,
+                "description": "Source references behind the draft."
+              },
+              "summary": {
+                "type": "string",
+                "maxLength": 4000,
+                "description": "Working summary. Describe the observed result or expected benefit in one sentence, using only supported facts; keep expected or illustrative outcomes clearly labeled as such."
+              },
+              "variant": {
+                "enum": [
+                  "real",
+                  "illustrative"
+                ],
+                "type": "string",
+                "description": "\"real\" (default) or \"illustrative\". Only use cases may be illustrative; illustrative records are visibly labeled and cannot claim observed outcomes."
+              },
+              "outcomes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "description"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "observed",
+                        "expected",
+                        "gap"
+                      ],
+                      "type": "string",
+                      "description": "\"observed\" for a documented result (never on illustrative records); \"expected\" for what a buyer should expect (use cases); \"gap\" for an explicitly missing result that must stay visible as a gap — never invent a result."
+                    },
+                    "baseline": {
+                      "type": "string",
+                      "maxLength": 190,
+                      "description": "Baseline the metric is compared against, where applicable."
+                    },
+                    "entry_id": {
+                      "type": "string",
+                      "pattern": "^out_[A-Za-z0-9][A-Za-z0-9_-]{0,47}$",
+                      "description": "Stable outcome ID. Echo an existing ID when updating; assign your own \"out_\" key or omit it for a new outcome."
+                    },
+                    "timeframe": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "description": "Timeframe the metric covers, e.g. \"90 days after launch\"."
+                    },
+                    "restricted": {
+                      "type": "boolean",
+                      "description": "Internal Only flag. Set true only for an explicit user instruction or documented restriction. When reuse is uncertain, leave the item out of cleared_reuse. Preserve the saved flag on unrelated edits. A flagged item is excluded from approved reuse even if selected."
+                    },
+                    "source_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "IDs of sources in this draft that substantiate the outcome."
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "description": "What was observed or expected, or exactly what result is missing."
+                    },
+                    "metric_unit": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "description": "Metric unit, e.g. \"% conversion uplift\"."
+                    },
+                    "metric_value": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "description": "Structured metric value when one exists, e.g. \"42\"."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxItems": 25,
+                "description": "Observed/expected outcomes and explicit gaps, with evidence references."
+              },
+              "sections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "heading",
+                    "body"
+                  ],
+                  "properties": {
+                    "body": {
+                      "type": "string",
+                      "maxLength": 20000,
+                      "minLength": 1,
+                      "description": "Section body."
+                    },
+                    "heading": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "minLength": 1,
+                      "description": "Section heading, e.g. \"Lessons Learned\" or \"Implementation Timeline\"."
+                    },
+                    "entry_id": {
+                      "type": "string",
+                      "pattern": "^sec_[A-Za-z0-9][A-Za-z0-9_-]{0,47}$",
+                      "description": "Stable section ID. Echo an existing ID when updating; assign your own \"sec_\" key or omit it for a new section."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxItems": 25,
+                "description": "Flexible sections such as Lessons Learned or Implementation Timeline."
+              },
+              "narrative": {
+                "type": "string",
+                "maxLength": 60000,
+                "description": "Working narrative synthesized from the gathered project material. Editorial only; never exposed for reuse."
+              },
+              "story_type": {
+                "enum": [
+                  "case_study",
+                  "use_case"
+                ],
+                "type": "string",
+                "description": "\"case_study\" (default) for a real client/project story; \"use_case\" for how an offering is applied to a scenario."
+              },
+              "appearances": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "title"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 120,
+                      "description": "Optional label such as \"primary case study\" or \"article mention\"."
+                    },
+                    "title": {
+                      "type": "string",
+                      "maxLength": 255,
+                      "minLength": 1,
+                      "description": "Descriptive title of where the work was actually featured or used, e.g. \"Client launch announcement\"."
+                    },
+                    "entry_id": {
+                      "type": "string",
+                      "pattern": "^app_[A-Za-z0-9][A-Za-z0-9_-]{0,47}$",
+                      "description": "Stable appearance ID. Echo an existing ID when updating; assign your own \"app_\" key or omit it for a new appearance."
+                    },
+                    "reference": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "description": "URL or reference of the appearance."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxItems": 25,
+                "description": "Where the work was actually featured or used. A source can also be an appearance when it plays both roles."
+              },
+              "type_fields": {
+                "type": "object",
+                "properties": {
+                  "approach": {
+                    "type": "string",
+                    "maxLength": 8000,
+                    "description": "Case study: the approach the team took."
+                  },
+                  "scenario": {
+                    "type": "string",
+                    "maxLength": 8000,
+                    "description": "Use case: the scenario it addresses."
+                  },
+                  "workflow": {
+                    "type": "string",
+                    "maxLength": 8000,
+                    "description": "Use case: how the offering is applied — concrete steps, one per line."
+                  },
+                  "challenge": {
+                    "type": "string",
+                    "maxLength": 8000,
+                    "description": "Case study: the specific challenge the client faced."
+                  },
+                  "prerequisites": {
+                    "type": "string",
+                    "maxLength": 8000,
+                    "description": "Use case: prerequisites or limits, or an explicit note that none apply."
+                  },
+                  "intended_audience": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "description": "Use case: who this is intended for."
+                  }
+                },
+                "description": "Type-specific fields for the chosen story_type.",
+                "additionalProperties": false
+              },
+              "cleared_reuse": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "description": "Externally safe title. Only cleared copy is ever returned for reuse."
+                  },
+                  "summary": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "description": "Externally safe summary used for discovery."
+                  },
+                  "narrative": {
+                    "type": "string",
+                    "maxLength": 60000,
+                    "description": "Separately cleared narrative copy. When omitted, reuse results return no narrative at all."
+                  },
+                  "source_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "IDs of sources cleared for reuse."
+                  },
+                  "client_label": {
+                    "type": "string",
+                    "maxLength": 190,
+                    "description": "Cleared public client name or anonymized label, e.g. \"a mid-market logistics company\". Private client names are never exposed."
+                  },
+                  "asset_entry_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "IDs of media assets cleared for reuse. Restricted assets stay excluded even when listed."
+                  },
+                  "quote_entry_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "IDs of quotes cleared for reuse. Restricted quotes stay excluded even when listed."
+                  },
+                  "outcome_entry_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "IDs of outcomes cleared for reuse. Restricted outcomes stay excluded even when listed."
+                  },
+                  "section_entry_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "IDs of flexible sections cleared for reuse."
+                  },
+                  "appearance_entry_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "IDs of appearances cleared for reuse."
+                  }
+                },
+                "description": "Explicitly cleared reuse fields. Keep material with uncertain reuse permission or suitability out of all cleared copy and entry selections. Preserve the existing clearance during unrelated edits.",
+                "additionalProperties": false
+              },
+              "project_context": {
+                "type": "string",
+                "maxLength": 8000,
+                "description": "Project/client context: situation and background."
+              },
+              "industry_context": {
+                "type": "string",
+                "maxLength": 255,
+                "description": "Industry or application context, e.g. \"mid-market logistics\"."
+              },
+              "related_offering_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9A-Za-z]{20,26}$"
+                  },
+                  {
+                    "type": "string",
+                    "const": ""
+                  }
+                ],
+                "description": "Stable offering_id from list_offerings, or the empty string returned by get_story when no offering is linked. Prefer related_offering_ids for more than one offering."
+              },
+              "related_offering_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z]{20,26}$"
+                },
+                "maxItems": 10,
+                "description": "Stable offering_id values from list_offerings for every related offering (up to 10)."
+              }
+            },
+            "description": "The COMPLETE story draft snapshot. On update, echo every field you want to keep — omitted fields are cleared.",
+            "additionalProperties": false
+          },
+          "story_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z]{20,26}$",
+            "description": "The stable story_id of the draft being revised."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "description": "A unique key for this update; reuse it only when retrying the exact same request."
+          },
+          "expected_latest_revision_id": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z]{20,26}$",
+            "description": "The latest_revision_id you retrieved with get_story (view \"editorial\"). The update is rejected if the story changed since."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}
