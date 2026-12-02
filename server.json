@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.buyertwin/buyertwin",
+  "title": "BuyerTwin",
+  "description": "Buyer intelligence, positioning, offerings, stories, and writing guidance for your AI.",
+  "version": "1.0.0",
+  "websiteUrl": "https://buyertwin.com/platform/ai-mcp-integration/connect-buyertwin-to-your-ai-assistant-with-mcp/",
+  "icons": [
+    {
+      "src": "https://buyertwin.com/wp-content/uploads/2025/10/buyertwin-mark-square-300x300.png",
+      "mimeType": "image/png",
+      "sizes": ["300x300"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.buyertwin.com/mcp"
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "homepage": "https://buyertwin.com/",
+      "documentation": "https://buyertwin.com/platform/ai-mcp-integration/connect-buyertwin-to-your-ai-assistant-with-mcp/",
+      "support": "https://buyertwin.com/support/",
+      "privacyPolicy": "https://buyertwin.com/privacy-policy/",
+      "termsOfService": "https://buyertwin.com/terms/",
+      "authentication": {
+        "type": "oauth2",
+        "instructions": "Sign in to BuyerTwin, approve access, and select an authorized workspace. A BuyerTwin account with workspace access is required."
+      },
+      "keywords": ["buyer intelligence", "shared knowledge", "marketing", "sales", "positioning", "writing guidance"]
+    }
+  }
+}
